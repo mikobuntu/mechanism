@@ -29,6 +29,7 @@ status=0
 for platform in "${platforms[@]}"; do
     case "$platform" in
         linux) target=x86_64-unknown-linux-gnu zig_target=x86_64-linux-gnu ;;
+        linux-arm64) target=aarch64-unknown-linux-gnu zig_target=aarch64-linux-gnu ;;
         windows) target=x86_64-pc-windows-gnu zig_target=x86_64-windows-gnu ;;
         *) echo "unknown platform: $platform" >&2; exit 2 ;;
     esac

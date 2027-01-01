@@ -2,7 +2,8 @@
 # attach the builds to it. The version is the release's tag, without a leading "v" (the
 # title is free prose): a tag "v1.2.0" gives DECKARD 1.2.0 and
 # DECKARD-1.2.0-macos-universal.zip, deckard-1.2.0-linux-x86_64.tar.gz (with
-# deckard_1.2.0-1_amd64.deb and deckard-1.2.0-1.x86_64.rpm) and DECKARD-1.2.0-windows-x64.zip
+# deckard_1.2.0-1_amd64.deb and deckard-1.2.0-1.x86_64.rpm), deckard-1.2.0-linux-aarch64.tar.gz
+# (with deckard_1.2.0-1_arm64.deb and deckard-1.2.0-1.aarch64.rpm), and DECKARD-1.2.0-windows-x64.zip
 # (with the installer, DECKARD-1.2.0-windows-x64-setup.exe), and the Maschine+ USB drive
 # image deckard-1.2.0-maschine-plus.wic.bz2 (with its .wic.bmap).
 #
@@ -32,12 +33,19 @@ jobs:
         include:
           - name: macOS
             os: macos-latest
+            artifact: macOS
           - name: Linux
             # The oldest supported runner: builds against an older glibc run on more
             # distributions.
             os: ubuntu-22.04
+            artifact: Linux-x86_64
+          - name: Linux ARM64
+            # Same glibc baseline as x86_64, on a native ARM64 runner.
+            os: ubuntu-22.04-arm
+            artifact: Linux-aarch64
           - name: Windows
             os: windows-latest
+            artifact: Windows
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -92,7 +100,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: deckard-${{ steps.version.outputs.version }}-${{ runner.os }}
+          name: deckard-${{ steps.version.outputs.version }}-${{ matrix.artifact }}
           path: |
             dist/*.zip
             dist/*.tar.gz
